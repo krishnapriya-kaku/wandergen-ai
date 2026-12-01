@@ -1,0 +1,102 @@
+[
+  {
+    "attraction_id": "OOTY001",
+    "name": "Botanical Garden",
+    "destination": "Ooty",
+    "category": "Nature",
+    "estimated_cost": 150,
+    "duration_hours": 2.0,
+    "rating": 4.5,
+    "tags": ["nature", "garden", "walking"]
+  },
+  {
+    "attraction_id": "OOTY002",
+    "name": "Ooty Lake",
+    "destination": "Ooty",
+    "category": "Lake",
+    "estimated_cost": 500,
+    "duration_hours": 2.0,
+    "rating": 4.2,
+    "tags": ["lake", "boating", "nature"]
+  },
+  {
+    "attraction_id": "OOTY003",
+    "name": "Doddabetta Peak",
+    "destination": "Ooty",
+    "category": "Viewpoint",
+    "estimated_cost": 100,
+    "duration_hours": 1.5,
+    "rating": 4.4,
+    "tags": ["nature", "mountains", "viewpoint"]
+  },
+  {
+    "attraction_id": "OOTY004",
+    "name": "Rose Garden",
+    "destination": "Ooty",
+    "category": "Garden",
+    "estimated_cost": 100,
+    "duration_hours": 1.5,
+    "rating": 4.3,
+    "tags": ["nature", "garden", "flowers"]
+  },
+  {
+    "attraction_id": "OOTY005",
+    "name": "Tea Factory Museum",
+    "destination": "Ooty",
+    "category": "Museum",
+    "estimated_cost": 200,
+    "duration_hours": 1.5,
+    "rating": 4.1,
+    "tags": ["tea", "museum", "culture"]
+  },
+  {
+    "attraction_id": "OOTY006",
+    "name": "Pykara Falls",
+    "destination": "Ooty",
+    "category": "Waterfall",
+    "estimated_cost": 200,
+    "duration_hours": 2.0,
+    "rating": 4.4,
+    "tags": ["nature", "waterfall", "photography"]
+  },
+  {
+    "attraction_id": "OOTY007",
+    "name": "Thread Garden",
+    "destination": "Ooty",
+    "category": "Art",
+    "estimated_cost": 100,
+    "duration_hours": 1.0,
+    "rating": 3.8,
+    "tags": ["art", "indoor", "culture"]
+  },
+  {
+    "attraction_id": "OOTY008",
+    "name": "Wax World Museum",
+    "destination": "Ooty",
+    "category": "Museum",
+    "estimated_cost": 200,
+    "duration_hours": 1.0,
+    "rating": 3.7,
+    "tags": ["museum", "culture", "indoor"]
+  },
+  {
+    "attraction_id": "OOTY009",
+    "name": "Shooting Point",
+    "destination": "Ooty",
+    "category": "Viewpoint",
+    "estimated_cost": 100,
+    "duration_hours": 1.0,
+    "rating": 4.0,
+    "tags": ["nature", "viewpoint", "photography"]
+  },
+  {
+    "attraction_id": "OOTY010",
+    "name": "Avalanche Lake",
+    "destination": "Ooty",
+    "category": "Lake",
+    "estimated_cost": 300,
+    "duration_hours": 3.0,
+    "rating": 4.5,
+    "tags": ["nature", "lake", "adventure"]
+  }
+]
