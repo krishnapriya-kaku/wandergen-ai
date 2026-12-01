@@ -76,7 +76,7 @@ def repair_budget(
                 )
 
         if replacement_options:
-            activity, candidate, _, savings = max(
+            activity, candidate, candidate_score, savings = max(
                 replacement_options,
                 key=lambda option: (
                     option[2],
@@ -101,7 +101,7 @@ def repair_budget(
 
             changes.append(
                 f"Replaced {activity.name} with {candidate.name} "
-                f"(saved {savings})"
+                f"(saved {savings}; replacement score: {candidate_score:.2f})"
             )
 
             continue
@@ -120,7 +120,7 @@ def repair_budget(
 
             scored_activities.append((activity, score))
 
-        weakest_activity, _ = min(
+        weakest_activity, weakest_score = min(
             scored_activities,
             key=lambda item: item[1],
         )
@@ -130,7 +130,9 @@ def repair_budget(
 
         changes.append(
             f"Removed {weakest_activity.name} "
-            f"(estimated cost: {weakest_activity.estimated_cost})"
+            f"(estimated cost: {weakest_activity.estimated_cost}; "
+            f"score: {weakest_score:.2f}; "
+            "no qualifying budget-friendly replacement was found)"
         )
 
     if total_cost > request.total_budget:
@@ -139,3 +141,5 @@ def repair_budget(
         )
 
     return repaired, changes
+
+

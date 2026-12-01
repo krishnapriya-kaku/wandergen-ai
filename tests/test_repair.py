@@ -109,4 +109,8 @@ def test_budget_repair_prefers_replacement_when_possible():
     assert "Botanical Garden" not in names
     assert len(repaired) == 2
     assert total_cost <= request.total_budget
-    assert any("Replaced" in change for change in changes)
+    replacement_message = next(change for change in changes if "Replaced" in change)
+    assert "saved" in replacement_message
+    assert "replacement score" in replacement_message
+
+
