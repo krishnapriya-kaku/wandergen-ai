@@ -4,6 +4,7 @@ from src.models import TripRequest, ItineraryActivity
 from src.retrieval import retrieve_attractions
 from src.scoring import rank_attractions
 from src.constraints import validate_itinerary
+from src.repair import repair_budget
 
 
 def generate_itinerary(request: TripRequest) -> list[ItineraryActivity]:
@@ -12,7 +13,6 @@ def generate_itinerary(request: TripRequest) -> list[ItineraryActivity]:
     ranked_attractions = rank_attractions(request, attractions)
 
     selected_attractions = []
-    total_cost = 0.0
 
     daily_start = datetime.strptime(
         request.daily_start_time, "%H:%M"
@@ -26,14 +26,10 @@ def generate_itinerary(request: TripRequest) -> list[ItineraryActivity]:
     ).total_seconds() / 3600
 
     for attraction, score_breakdown in ranked_attractions:
-        if total_cost + attraction.estimated_cost > request.total_budget:
-            continue
-
         if attraction.duration_hours > available_hours:
             continue
 
         selected_attractions.append(attraction)
-        total_cost += attraction.estimated_cost
 
     activities = []
     selected_index = 0
@@ -70,6 +66,10 @@ def generate_itinerary(request: TripRequest) -> list[ItineraryActivity]:
 
         if selected_index >= len(selected_attractions):
             break
+
+    activities, repair_changes = repair_budget(
+        request, activities
+    )
 
     violations = validate_itinerary(request, activities)
 

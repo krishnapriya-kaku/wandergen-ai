@@ -58,3 +58,24 @@ def test_unknown_destination_returns_empty_itinerary():
     activities = generate_itinerary(request)
 
     assert activities == []
+from src.models import TripRequest
+from src.planner import generate_itinerary
+
+
+def test_integrated_planner_repairs_budget():
+    request = TripRequest(
+        destination="Ooty",
+        days=3,
+        total_budget=500,
+        preferences=["nature", "lake"],
+        daily_start_time="09:00",
+        daily_end_time="18:00",
+    )
+
+    itinerary = generate_itinerary(request)
+
+    total_cost = sum(
+        activity.estimated_cost for activity in itinerary
+    )
+
+    assert total_cost <= request.total_budget
