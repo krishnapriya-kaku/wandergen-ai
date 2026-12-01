@@ -6,6 +6,7 @@ from src.models import TripRequest, ItineraryActivity
 def allocate_across_days(
     request: TripRequest,
     ranked_attractions: list,
+    decision_log=None,
 ) -> list[ItineraryActivity]:
 
     daily_start = datetime.strptime(
@@ -34,12 +35,33 @@ def allocate_across_days(
 
     for attraction, score_breakdown in ranked_attractions:
 
-        if attraction.attraction_id in selected_ids:
-            continue
-
+        attraction_id = attraction.attraction_id
         duration = attraction.duration_hours
 
+        if attraction_id in selected_ids:
+            if decision_log is not None:
+                decision_log.record(
+                    "skipped_duplicate",
+                    f"Skipped {attraction.name}: duplicate attraction.",
+                    {
+                        "attraction_id": attraction_id,
+                        "reason": "duplicate",
+                    },
+                )
+            continue
+
         if duration > daily_capacity:
+            if decision_log is not None:
+                decision_log.record(
+                    "skipped_duration",
+                    f"Skipped {attraction.name}: duration exceeds daily capacity.",
+                    {
+                        "attraction_id": attraction_id,
+                        "duration_hours": duration,
+                        "daily_capacity_hours": daily_capacity,
+                        "reason": "duration_exceeds_daily_capacity",
+                    },
+                )
             continue
 
         available_days = []
@@ -62,6 +84,20 @@ def allocate_across_days(
                 available_days.append(day)
 
         if not available_days:
+            if decision_log is not None:
+                decision_log.record(
+                    "skipped_capacity",
+                    f"Skipped {attraction.name}: no day has sufficient remaining capacity.",
+                    {
+                        "attraction_id": attraction_id,
+                        "duration_hours": duration,
+                        "daily_capacity_hours": daily_capacity,
+                        "occupied_hours_by_day": dict(
+                            daily_occupied_hours
+                        ),
+                        "reason": "no_feasible_day",
+                    },
+                )
             continue
 
         target_day = min(
@@ -75,13 +111,34 @@ def allocate_across_days(
             else 0.0
         )
 
+        occupied_before = daily_occupied_hours[target_day]
+
         daily_schedules[target_day].append(attraction)
 
         daily_occupied_hours[target_day] += (
             duration + break_time
         )
 
-        selected_ids.add(attraction.attraction_id)
+        selected_ids.add(attraction_id)
+
+        if decision_log is not None:
+            decision_log.record(
+                "selected",
+                f"Selected {attraction.name} for Day {target_day}.",
+                {
+                    "attraction_id": attraction_id,
+                    "day": target_day,
+                    "duration_hours": duration,
+                    "break_hours": break_time,
+                    "occupied_hours_before": occupied_before,
+                    "occupied_hours_after": daily_occupied_hours[target_day],
+                    "score": getattr(
+                        score_breakdown,
+                        "total_score",
+                        None,
+                    ),
+                },
+            )
 
     activities = []
 

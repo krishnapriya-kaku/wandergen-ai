@@ -38,7 +38,7 @@ def generate_itinerary(
     )
 
     # Step 3: Allocate attractions across trip days
-    activities = allocate_across_days(request, ranked_attractions)
+    activities = allocate_across_days(request, ranked_attractions, decision_log=log)
 
     log.record(
         "allocation",
