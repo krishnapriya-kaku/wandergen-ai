@@ -2,6 +2,7 @@
 
 from src.models import TripRequest, ItineraryActivity
 from src.distance import haversine_distance_km
+from src.route_optimizer import optimize_route_order
 
 
 def allocate_across_days(
@@ -148,6 +149,7 @@ def allocate_across_days(
     activities = []
 
     for day, attractions in daily_schedules.items():
+        attractions = optimize_route_order(attractions)
         current_time = daily_start
 
         for index, attraction in enumerate(attractions):
