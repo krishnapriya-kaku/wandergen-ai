@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta
+﻿from datetime import datetime, timedelta
 
 from src.models import TripRequest, ItineraryActivity
+from src.distance import haversine_distance_km
 
 
 def allocate_across_days(
@@ -9,32 +10,19 @@ def allocate_across_days(
     decision_log=None,
 ) -> list[ItineraryActivity]:
 
-    daily_start = datetime.strptime(
-        request.daily_start_time, "%H:%M"
-    )
-
-    daily_end = datetime.strptime(
-        request.daily_end_time, "%H:%M"
-    )
+    daily_start = datetime.strptime(request.daily_start_time, "%H:%M")
+    daily_end = datetime.strptime(request.daily_end_time, "%H:%M")
 
     daily_capacity = (
         daily_end - daily_start
     ).total_seconds() / 3600
 
-    daily_schedules = {
-        day: []
-        for day in range(1, request.days + 1)
-    }
-
-    daily_occupied_hours = {
-        day: 0.0
-        for day in range(1, request.days + 1)
-    }
+    daily_schedules = {day: [] for day in range(1, request.days + 1)}
+    daily_occupied_hours = {day: 0.0 for day in range(1, request.days + 1)}
 
     selected_ids = set()
 
     for attraction, score_breakdown in ranked_attractions:
-
         attraction_id = attraction.attraction_id
         duration = attraction.duration_hours
 
@@ -43,10 +31,7 @@ def allocate_across_days(
                 decision_log.record(
                     "skipped_duplicate",
                     f"Skipped {attraction.name}: duplicate attraction.",
-                    {
-                        "attraction_id": attraction_id,
-                        "reason": "duplicate",
-                    },
+                    {"attraction_id": attraction_id, "reason": "duplicate"},
                 )
             continue
 
@@ -67,20 +52,10 @@ def allocate_across_days(
         available_days = []
 
         for day in range(1, request.days + 1):
-
-            break_time = (
-                0.5
-                if daily_schedules[day]
-                else 0.0
-            )
-
+            break_time = 0.5 if daily_schedules[day] else 0.0
             required_time = duration + break_time
 
-            if (
-                daily_occupied_hours[day]
-                + required_time
-                <= daily_capacity
-            ):
+            if daily_occupied_hours[day] + required_time <= daily_capacity:
                 available_days.append(day)
 
         if not available_days:
@@ -92,33 +67,65 @@ def allocate_across_days(
                         "attraction_id": attraction_id,
                         "duration_hours": duration,
                         "daily_capacity_hours": daily_capacity,
-                        "occupied_hours_by_day": dict(
-                            daily_occupied_hours
-                        ),
+                        "occupied_hours_by_day": dict(daily_occupied_hours),
                         "reason": "no_feasible_day",
                     },
                 )
             continue
 
-        target_day = min(
-            available_days,
-            key=lambda day: daily_occupied_hours[day],
-        )
+        target_day = None
+        best_key = None
+        distance_used = False
 
-        break_time = (
-            0.5
-            if daily_schedules[target_day]
-            else 0.0
-        )
+        for day in available_days:
+            schedule = daily_schedules[day]
+            occupied = daily_occupied_hours[day]
 
+            distance = None
+
+            if schedule:
+                last_attraction = schedule[-1]
+
+                distance = haversine_distance_km(
+                    getattr(last_attraction, "latitude", None),
+                    getattr(last_attraction, "longitude", None),
+                    getattr(attraction, "latitude", None),
+                    getattr(attraction, "longitude", None),
+                )
+
+            # Prefer proximity where coordinates are available.
+            # Capacity balancing is the fallback and tie-breaker.
+            if distance is not None:
+                key = (0, distance, occupied, day)
+            else:
+                key = (1, occupied, 0, day)
+
+            if best_key is None or key < best_key:
+                best_key = key
+                target_day = day
+                distance_used = distance is not None
+
+        break_time = 0.5 if daily_schedules[target_day] else 0.0
         occupied_before = daily_occupied_hours[target_day]
 
-        daily_schedules[target_day].append(attraction)
-
-        daily_occupied_hours[target_day] += (
-            duration + break_time
+        previous_attraction = (
+            daily_schedules[target_day][-1]
+            if daily_schedules[target_day]
+            else None
         )
 
+        distance_km = None
+
+        if previous_attraction is not None:
+            distance_km = haversine_distance_km(
+                getattr(previous_attraction, "latitude", None),
+                getattr(previous_attraction, "longitude", None),
+                getattr(attraction, "latitude", None),
+                getattr(attraction, "longitude", None),
+            )
+
+        daily_schedules[target_day].append(attraction)
+        daily_occupied_hours[target_day] += duration + break_time
         selected_ids.add(attraction_id)
 
         if decision_log is not None:
@@ -132,22 +139,18 @@ def allocate_across_days(
                     "break_hours": break_time,
                     "occupied_hours_before": occupied_before,
                     "occupied_hours_after": daily_occupied_hours[target_day],
-                    "score": getattr(
-                        score_breakdown,
-                        "total_score",
-                        None,
-                    ),
+                    "distance_from_previous_km": distance_km,
+                    "distance_aware_assignment": distance_used,
+                    "score": getattr(score_breakdown, "total_score", None),
                 },
             )
 
     activities = []
 
     for day, attractions in daily_schedules.items():
-
         current_time = daily_start
 
         for index, attraction in enumerate(attractions):
-
             end_time = current_time + timedelta(
                 hours=attraction.duration_hours
             )
@@ -165,9 +168,7 @@ def allocate_across_days(
             )
 
             if index < len(attractions) - 1:
-                current_time = end_time + timedelta(
-                    minutes=30
-                )
+                current_time = end_time + timedelta(minutes=30)
             else:
                 current_time = end_time
 

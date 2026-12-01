@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, model_validator
+﻿from pydantic import BaseModel, Field, model_validator
 from typing import Optional
 
 
@@ -28,6 +28,8 @@ class Attraction(BaseModel):
     duration_hours: float = Field(gt=0)
     rating: Optional[float] = Field(default=None, ge=0, le=5)
     tags: list[str] = Field(default_factory=list)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
 
 
 class ItineraryActivity(BaseModel):

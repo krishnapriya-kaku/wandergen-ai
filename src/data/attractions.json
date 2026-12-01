@@ -7,7 +7,14 @@
     "estimated_cost": 150,
     "duration_hours": 2.0,
     "rating": 4.5,
-    "tags": ["nature", "garden", "walking"]
+    "tags": [
+      "nature",
+      "garden",
+      "walking"
+    ],
+    "latitude": 11.4186235,
+    "longitude": 76.71094368,
+    "location_source_note": "Nilgiris tourism master plan - Botanical Garden"
   },
   {
     "attraction_id": "OOTY002",
@@ -17,7 +24,14 @@
     "estimated_cost": 500,
     "duration_hours": 2.0,
     "rating": 4.2,
-    "tags": ["lake", "boating", "nature"]
+    "tags": [
+      "lake",
+      "boating",
+      "nature"
+    ],
+    "latitude": 11.4066454,
+    "longitude": 76.6884032,
+    "location_source_note": "Nilgiris tourism master plan - Ooty Lake"
   },
   {
     "attraction_id": "OOTY003",
@@ -27,7 +41,14 @@
     "estimated_cost": 100,
     "duration_hours": 1.5,
     "rating": 4.4,
-    "tags": ["nature", "mountains", "viewpoint"]
+    "tags": [
+      "nature",
+      "mountains",
+      "viewpoint"
+    ],
+    "latitude": 11.4007267,
+    "longitude": 76.7358165,
+    "location_source_note": "Nilgiris tourism master plan - Doddabetta Peak"
   },
   {
     "attraction_id": "OOTY004",
@@ -37,7 +58,14 @@
     "estimated_cost": 100,
     "duration_hours": 1.5,
     "rating": 4.3,
-    "tags": ["nature", "garden", "flowers"]
+    "tags": [
+      "nature",
+      "garden",
+      "flowers"
+    ],
+    "latitude": 11.40534871,
+    "longitude": 76.70816336,
+    "location_source_note": "Nilgiris tourism master plan - Rose Garden"
   },
   {
     "attraction_id": "OOTY005",
@@ -47,7 +75,14 @@
     "estimated_cost": 200,
     "duration_hours": 1.5,
     "rating": 4.1,
-    "tags": ["tea", "museum", "culture"]
+    "tags": [
+      "tea",
+      "museum",
+      "culture"
+    ],
+    "latitude": 11.41187184,
+    "longitude": 76.72083796,
+    "location_source_note": "Published GPS coordinates - Tea Factory and Tea Museum"
   },
   {
     "attraction_id": "OOTY006",
@@ -57,7 +92,14 @@
     "estimated_cost": 200,
     "duration_hours": 2.0,
     "rating": 4.4,
-    "tags": ["nature", "waterfall", "photography"]
+    "tags": [
+      "nature",
+      "waterfall",
+      "photography"
+    ],
+    "latitude": 11.4728995,
+    "longitude": 76.6041457,
+    "location_source_note": "Nilgiris tourism master plan - Pykara Waterfalls"
   },
   {
     "attraction_id": "OOTY007",
@@ -67,7 +109,14 @@
     "estimated_cost": 100,
     "duration_hours": 1.0,
     "rating": 3.8,
-    "tags": ["art", "indoor", "culture"]
+    "tags": [
+      "art",
+      "indoor",
+      "culture"
+    ],
+    "latitude": 11.4069218,
+    "longitude": 76.6882567,
+    "location_source_note": "Nilgiris tourism master plan - Thread Garden"
   },
   {
     "attraction_id": "OOTY008",
@@ -77,7 +126,14 @@
     "estimated_cost": 200,
     "duration_hours": 1.0,
     "rating": 3.7,
-    "tags": ["museum", "culture", "indoor"]
+    "tags": [
+      "museum",
+      "culture",
+      "indoor"
+    ],
+    "latitude": null,
+    "longitude": null,
+    "location_source_note": "Coordinates not verified; left unset"
   },
   {
     "attraction_id": "OOTY009",
@@ -87,7 +143,14 @@
     "estimated_cost": 100,
     "duration_hours": 1.0,
     "rating": 4.0,
-    "tags": ["nature", "viewpoint", "photography"]
+    "tags": [
+      "nature",
+      "viewpoint",
+      "photography"
+    ],
+    "latitude": 11.4601731,
+    "longitude": 76.6105413,
+    "location_source_note": "Approximate name match to Cinema Shooting Spot in Nilgiris tourism master plan"
   },
   {
     "attraction_id": "OOTY010",
@@ -97,6 +160,13 @@
     "estimated_cost": 300,
     "duration_hours": 3.0,
     "rating": 4.5,
-    "tags": ["nature", "lake", "adventure"]
+    "tags": [
+      "nature",
+      "lake",
+      "adventure"
+    ],
+    "latitude": 11.31501136,
+    "longitude": 76.60895607,
+    "location_source_note": "Nilgiris tourism master plan - Avalanche Lake"
   }
 ]
