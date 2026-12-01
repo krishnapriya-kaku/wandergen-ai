@@ -1,4 +1,4 @@
-from src.models import TripRequest, ItineraryActivity
+﻿from src.models import TripRequest, ItineraryActivity
 from src.evaluation import evaluate_itinerary
 from src.decision_log import PlanningDecisionLog
 
@@ -40,7 +40,7 @@ def generate_planning_report(
             key=lambda item: item.start_time,
         ):
             lines.append(
-                f"- {activity.start_time}–{activity.end_time}: "
+                f"- {activity.start_time} to {activity.end_time}: "
                 f"{activity.name} "
                 f"(Estimated cost: {activity.estimated_cost})"
             )
@@ -54,7 +54,25 @@ def generate_planning_report(
         f"- Schedule utilization: {metrics['schedule_utilization']:.1%}",
         f"- Preference coverage: {metrics['preference_coverage']:.1%}",
         f"- Constraint violations: {metrics['constraint_violations']}",
+        "",
+        "## Spatial Evaluation",
+        f"- Estimated total straight-line distance: "
+        f"{metrics['estimated_total_distance_km']} km",
+        f"- Distance coverage: {metrics['distance_coverage']:.1%}",
+        f"- Transitions calculated: "
+        f"{metrics['distance_transitions_calculated']}",
+        f"- Transitions missing coordinates: "
+        f"{metrics['distance_transitions_missing']}",
     ])
+
+    for day, distance in metrics["estimated_daily_distances_km"].items():
+        lines.append(
+            f"- Day {day} estimated distance: {distance} km"
+        )
+
+    lines.append(
+        "- Distances are straight-line estimates, not road distances."
+    )
 
     if metrics["violations"]:
         lines.extend(["", "### Constraint Violations"])

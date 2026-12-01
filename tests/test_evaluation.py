@@ -70,3 +70,253 @@ def test_preference_coverage_uses_attraction_tags():
     metrics = evaluate_itinerary(request, activities)
 
     assert metrics["preference_coverage"] == 1.0
+
+def test_spatial_metrics_calculate_distance_and_coverage(monkeypatch):
+    from src.models import Attraction, ItineraryActivity
+    import src.evaluation as evaluation
+
+    attractions = [
+        Attraction(
+            attraction_id="A",
+            name="A",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=0,
+        ),
+        Attraction(
+            attraction_id="B",
+            name="B",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=1,
+        ),
+        Attraction(
+            attraction_id="C",
+            name="C",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=2,
+        ),
+    ]
+
+    monkeypatch.setattr(
+        evaluation,
+        "retrieve_attractions",
+        lambda destination: attractions,
+    )
+
+    request = TripRequest(
+        destination="Test",
+        days=1,
+        total_budget=1000,
+        preferences=[],
+        daily_start_time="09:00",
+        daily_end_time="18:00",
+    category="Test",
+    )
+
+    activities = [
+        ItineraryActivity(
+            attraction_id="A",
+            name="A",
+            day=1,
+            start_time="09:00",
+            end_time="10:00",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="B",
+            name="B",
+            day=1,
+            start_time="10:30",
+            end_time="11:30",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="C",
+            name="C",
+            day=1,
+            start_time="12:00",
+            end_time="13:00",
+        category="Test",
+        ),
+    ]
+
+    metrics = evaluation.evaluate_itinerary(request, activities)
+
+    assert metrics["distance_transitions_calculated"] == 2
+    assert metrics["distance_transitions_missing"] == 0
+    assert metrics["distance_coverage"] == 1.0
+    assert metrics["estimated_daily_distances_km"][1] == 222.39
+    assert metrics["estimated_total_distance_km"] == 222.39
+
+
+def test_spatial_metrics_count_missing_coordinates(monkeypatch):
+    from src.models import Attraction, ItineraryActivity
+    import src.evaluation as evaluation
+
+    attractions = [
+        Attraction(
+            attraction_id="A",
+            name="A",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=0,
+        ),
+        Attraction(
+            attraction_id="B",
+            name="B",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=None,
+            longitude=None,
+        ),
+        Attraction(
+            attraction_id="C",
+            name="C",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=1,
+        ),
+    ]
+
+    monkeypatch.setattr(
+        evaluation,
+        "retrieve_attractions",
+        lambda destination: attractions,
+    )
+
+    request = TripRequest(
+        destination="Test",
+        days=1,
+        total_budget=1000,
+        preferences=[],
+    )
+
+    activities = [
+        ItineraryActivity(
+            attraction_id="A",
+            name="A",
+            day=1,
+            start_time="09:00",
+            end_time="10:00",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="B",
+            name="B",
+            day=1,
+            start_time="10:30",
+            end_time="11:30",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="C",
+            name="C",
+            day=1,
+            start_time="12:00",
+            end_time="13:00",
+        category="Test",
+        ),
+    ]
+
+    metrics = evaluation.evaluate_itinerary(request, activities)
+
+    assert metrics["distance_transitions_calculated"] == 0
+    assert metrics["distance_transitions_missing"] == 2
+    assert metrics["distance_coverage"] == 0.0
+    assert metrics["estimated_total_distance_km"] == 0.0
+
+
+def test_spatial_metrics_separate_distances_by_day(monkeypatch):
+    from src.models import Attraction, ItineraryActivity
+    import src.evaluation as evaluation
+
+    attractions = [
+        Attraction(
+            attraction_id="A",
+            name="A",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=0,
+        ),
+        Attraction(
+            attraction_id="B",
+            name="B",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=1,
+        ),
+        Attraction(
+            attraction_id="C",
+            name="C",
+            destination="Test",
+            category="Test",
+            duration_hours=1,
+            latitude=0,
+            longitude=2,
+        ),
+    ]
+
+    monkeypatch.setattr(
+        evaluation,
+        "retrieve_attractions",
+        lambda destination: attractions,
+    )
+
+    request = TripRequest(
+        destination="Test",
+        days=2,
+        total_budget=1000,
+        preferences=[],
+    )
+
+    activities = [
+        ItineraryActivity(
+            attraction_id="A",
+            name="A",
+            day=1,
+            start_time="09:00",
+            end_time="10:00",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="B",
+            name="B",
+            day=2,
+            start_time="09:00",
+            end_time="10:00",
+        category="Test",
+        ),
+        ItineraryActivity(
+            attraction_id="C",
+            name="C",
+            day=2,
+            start_time="10:30",
+            end_time="11:30",
+        category="Test",
+        ),
+    ]
+
+    metrics = evaluation.evaluate_itinerary(request, activities)
+
+    assert metrics["estimated_daily_distances_km"][1] == 0.0
+    assert metrics["estimated_daily_distances_km"][2] == 111.195
+    assert metrics["estimated_total_distance_km"] == 111.195
+    assert metrics["distance_transitions_calculated"] == 1
+    assert metrics["distance_transitions_missing"] == 0
