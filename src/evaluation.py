@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from src.models import TripRequest, ItineraryActivity
 from src.constraints import validate_itinerary
+from src.retrieval import retrieve_attractions
 
 
 def evaluate_itinerary(
@@ -12,31 +15,23 @@ def evaluate_itinerary(
 
     total_duration = sum(
         (
-            __import__("datetime").datetime.strptime(
-                activity.end_time, "%H:%M"
-            )
-            - __import__("datetime").datetime.strptime(
-                activity.start_time, "%H:%M"
-            )
+            datetime.strptime(activity.end_time, "%H:%M")
+            - datetime.strptime(activity.start_time, "%H:%M")
         ).total_seconds() / 3600
         for activity in activities
     )
 
     daily_available_hours = (
-        __import__("datetime").datetime.strptime(
-            request.daily_end_time, "%H:%M"
-        )
-        - __import__("datetime").datetime.strptime(
-            request.daily_start_time, "%H:%M"
-        )
+        datetime.strptime(request.daily_end_time, "%H:%M")
+        - datetime.strptime(request.daily_start_time, "%H:%M")
     ).total_seconds() / 3600
 
-    total_available_hours = (
-        daily_available_hours * request.days
-    )
+    total_available_hours = daily_available_hours * request.days
 
     budget_utilization = (
         total_cost / request.total_budget
+        if request.total_budget > 0
+        else 0.0
     )
 
     schedule_utilization = (
@@ -51,22 +46,27 @@ def evaluate_itinerary(
         if preference.strip()
     }
 
+    destination_attractions = retrieve_attractions(request.destination)
+
+    attraction_tags = {
+        attraction.attraction_id: {
+            tag.strip().casefold()
+            for tag in attraction.tags
+        }
+        for attraction in destination_attractions
+    }
+
     matched_preferences = set()
 
     for activity in activities:
-        activity_terms = {
-            activity.category.casefold(),
-            activity.name.casefold(),
-        }
+        tags = attraction_tags.get(activity.attraction_id, set())
 
-        matched_preferences.update(
-            preference
-            for preference in requested_preferences
+        for preference in requested_preferences:
             if any(
-                preference in term or term in preference
-                for term in activity_terms
-            )
-        )
+                preference in tag or tag in preference
+                for tag in tags
+            ):
+                matched_preferences.add(preference)
 
     preference_coverage = (
         len(matched_preferences) / len(requested_preferences)
