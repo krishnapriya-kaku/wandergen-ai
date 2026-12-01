@@ -3,6 +3,7 @@
 from src.models import TripRequest, ItineraryActivity
 from src.distance import haversine_distance_km
 from src.route_optimizer import optimize_route_order
+from src.geographic_clustering import cluster_attractions_by_day
 
 
 def allocate_across_days(
@@ -22,6 +23,18 @@ def allocate_across_days(
     daily_occupied_hours = {day: 0.0 for day in range(1, request.days + 1)}
 
     selected_ids = set()
+
+    # Pre-cluster ranked attractions geographically by trip day.
+    cluster_groups = cluster_attractions_by_day(
+        [item[0] for item in ranked_attractions],
+        request.days,
+    )
+
+    preferred_day_by_id = {
+        attraction.attraction_id: day
+        for day, group in enumerate(cluster_groups, start=1)
+        for attraction in group
+    }
 
     for attraction, score_breakdown in ranked_attractions:
         attraction_id = attraction.attraction_id
@@ -74,37 +87,42 @@ def allocate_across_days(
                 )
             continue
 
-        target_day = None
-        best_key = None
-        distance_used = False
+        preferred_day = preferred_day_by_id.get(attraction_id)
 
-        for day in available_days:
-            schedule = daily_schedules[day]
-            occupied = daily_occupied_hours[day]
+        # Prefer the attraction's geographic cluster day when feasible.
+        if preferred_day in available_days:
+            target_day = preferred_day
+        else:
+            target_day = None
+            best_key = None
 
-            distance = None
+            # Fallback: proximity and capacity-based assignment.
+            for day in available_days:
+                schedule = daily_schedules[day]
+                occupied = daily_occupied_hours[day]
 
-            if schedule:
-                last_attraction = schedule[-1]
+                distance = None
 
-                distance = haversine_distance_km(
-                    getattr(last_attraction, "latitude", None),
-                    getattr(last_attraction, "longitude", None),
-                    getattr(attraction, "latitude", None),
-                    getattr(attraction, "longitude", None),
-                )
+                if schedule:
+                    last_attraction = schedule[-1]
 
-            # Prefer proximity where coordinates are available.
-            # Capacity balancing is the fallback and tie-breaker.
-            if distance is not None:
-                key = (0, distance, occupied, day)
-            else:
-                key = (1, occupied, 0, day)
+                    distance = haversine_distance_km(
+                        getattr(last_attraction, "latitude", None),
+                        getattr(last_attraction, "longitude", None),
+                        getattr(attraction, "latitude", None),
+                        getattr(attraction, "longitude", None),
+                    )
 
-            if best_key is None or key < best_key:
-                best_key = key
-                target_day = day
-                distance_used = distance is not None
+                if distance is not None:
+                    key = (0, distance, occupied, day)
+                else:
+                    key = (1, occupied, 0, day)
+
+                if best_key is None or key < best_key:
+                    best_key = key
+                    target_day = day
+
+        distance_used = bool(daily_schedules[target_day])
 
         break_time = 0.5 if daily_schedules[target_day] else 0.0
         occupied_before = daily_occupied_hours[target_day]
